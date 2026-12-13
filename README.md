@@ -36,9 +36,23 @@ Data comes from Yahoo Finance (`^NSEI`, history starts Sept 2007) and is cached 
 
 If a model is well calibrated, the real outcome should fall inside its simulated 5th-95th percentile range about **90%** of the time, and its rank among the simulations should be spread evenly (average near 50). A model that is systematically too confident, too gloomy, or too optimistic shows up immediately.
 
-<!-- After running walk_forward_test.py, paste your coverage table and one chart here, e.g.
-![Walk-forward 2015](outputs/walk_forward_bootstrap_2015.png)
--->
+## Results
+
+Walk-forward test: 15 yearly windows (2011-2025), 1,000 paths each, real Nifty 50 data from 2007.
+
+| Model | Windows inside 5th-95th range | Mean rank of actual outcome | Rank spread (std; ~29 = ideal) |
+|---|---|---|---|
+| Block bootstrap | 15/15 | 55.6 | 19.2 |
+| GBM (baseline) | 15/15 | 54.5 | 19.9 |
+| GJR-GARCH-t | 15/15 | 48.0 | 27.2 |
+
+![Walk-forward test from 2015](outputs/walk_forward_bootstrap_2015.png)
+
+**What this shows**
+- Every model captured all 15 outcomes in its 90% range. A calibrated model would capture about 13.5, so the ranges are probably too wide rather than too narrow (though 15/15 happens by chance about 1 in 5 times, so 15 windows cannot settle it).
+- Bootstrap and GBM ranges were roughly twice as wide as needed: real outcomes clustered near the middle of the simulated distribution. GARCH, which adapts its volatility to recent conditions, was much closer to calibrated.
+- The models do not predict direction. Central forecasts were often far off (2011: simulated median +5%, actual -21%; 2012: -2% vs +31%) because expected return cannot be estimated reliably from a few years of data. The test validates the spread of outcomes, not point forecasts.
+- Block bootstrap and plain GBM performed almost identically at a one-year horizon.
 
 ## Limitations (read before trusting any number)
 
